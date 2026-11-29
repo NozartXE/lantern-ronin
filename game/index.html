@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANTERN RONIN — Dusk Draw</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0d1120; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; width: min(100vw, 160vh); height: auto; image-rendering: auto;
+           background: #1a2340; box-shadow: 0 0 60px rgba(0,0,0,.8); }
+  #test-result { position: fixed; left: 8px; top: 8px; color: #fff; font: 14px monospace;
+                 white-space: pre; display: none; }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="800"></canvas>
+<div id="test-result"></div>
+<script src="src/random.js"></script>
+<script src="src/fighters.js"></script>
+<script src="src/focus.js"></script>
+<script src="src/combat.js"></script>
+<script src="src/stage.js"></script>
+<script src="src/render.js"></script>
+<script src="src/input.js"></script>
+<script src="src/ai.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/shots.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
