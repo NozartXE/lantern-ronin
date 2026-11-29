@@ -2,7 +2,7 @@
 // Each shot builds one frozen, deterministic game state from the game's own
 // code (seed 1) and stops the clock, so the PNG is the same on every run.
 // The four shots are the judge's whole view: cover (draw arc + parry),
-// title, the clash lock, and the round-end winner.
+// title, the draw release, and the round-end winner.
 (function (global) {
   'use strict';
   const LR = global.LR = global.LR || {};
@@ -24,7 +24,7 @@
       game.round = 2;
       game.timer = 34 * 60;
       const [ren, kuro] = game.fighters;
-      ren.roundsWon = 1; kuro.roundsWon = 1;
+      ren.roundsWon = 1; kuro.roundsWon = 0;   // Round 2: Ren won round 1, Kuro none — one round played, one pip
       ren.x = 500; kuro.x = 740;   // P0 fix: close together, pair fills the middle third
       ren.hp = 42; kuro.hp = 35;
       ren.focus = 0;                 // the draw just spent it all
@@ -38,6 +38,7 @@
       LR.combat.spark(game, 690, 545, 'parry', 22);
       LR.combat.spark(game, 610, 545, 'draw', 16);
       LR.combat.floatText(game, 640, 385, 'PARRY', '#ffd76a');   // between the fighters, above the heads
+      LR.combat.floatText(game, 690, 520, '-4', '#9fb4d8');   // the chip on the blocked draw, in-frame
     },
 
     // 2 — title: the title screen over the bridge, mode select on 2P.
@@ -51,25 +52,24 @@
       game.frozen = true;
     },
 
-    // 3 — the clash lock: both blades crossed at centre, starburst, both
-    // leaning in. The signature system, in-frame at last. (The charge
-    // standoff it replaces lives on in the HUD: Ren's meter is full, so
-    // the faint ready-draw ring still shows.)
-    clash(game, stage) {
+    // 3 — the draw release: Ren's iaido cut lands clean for 40, Kuro
+    // reeling in hitstun, "-40" floating. The signature payoff, in-frame
+    // at last — long range, full arc, attacker focus spent to 0.
+    draw(game, stage) {
       baseFight(game);
       game.round = 1;
       game.timer = 47 * 60;
       const [ren, kuro] = game.fighters;
-      ren.x = 530; kuro.x = 750;   // 220 apart — blades cross at centre, neither stabs through
-      ren.hp = 78; kuro.hp = 81;
-      ren.focus = 100; kuro.focus = 70;
+      ren.x = 480; kuro.x = 720;   // 240 apart — inside the draw's 260 range
+      ren.hp = 78; kuro.hp = 41;   // 81 - 40: the cut just landed
+      ren.focus = 0; kuro.focus = 70;   // the draw spent it all
       ren.state = 'attack'; ren.stateT = 0;
-      ren.move = MOVES.quick; ren.moveT = MOVES.quick.startup + 2;
-      kuro.state = 'attack'; kuro.stateT = 0;
-      kuro.move = MOVES.heavy; kuro.moveT = MOVES.heavy.startup + 2;
+      ren.move = MOVES.draw; ren.moveT = MOVES.draw.startup + 4;   // mid-active, arc at full sweep
+      ren.drawDmg = 40; ren.drawRange = 260; ren.attackHasHit = false;
+      kuro.state = 'hitstun'; kuro.stateT = 0;   // reeling from the cut
       LR.combat.faceEachOther(game);
-      LR.combat.spark(game, 640, 485, 'clash', 22);   // starburst at the crossed blades
-      LR.combat.floatText(game, 640, 400, 'CLASH', '#ffd76a');
+      LR.combat.spark(game, 690, 480, 'draw', 20);   // impact burst at the cut
+      LR.combat.floatText(game, 655, 395, '-40', '#ff5a3c');   // clear of Kuro's face, above the blade
     },
 
     // 4 — results: the round ended, the winner stands in draw stance.

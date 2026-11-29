@@ -220,14 +220,27 @@
   }
 
   function drawBody(ctx, d, f, lying) {
-    // Legs (hakama): two dark panels.
+    // Legs (hakama): two dark panels with a bent knee and a foot each, so
+    // the stance reads as a body, not a pair of posts. Stance width is
+    // per-fighter (Ren wide and forward, Kuro narrow and upright).
+    const st = d.stance || 1;
     ctx.fillStyle = d.giDark;
     if (lying) {
       ctx.fillRect(-34, -16, 68, 16);
     } else {
       const walkSwing = f.state === 'walk' ? Math.sin(f.stateT * 0.35) * 10 : 0;
-      ctx.beginPath(); ctx.moveTo(-14, -62); ctx.lineTo(-20 + walkSwing, 0); ctx.lineTo(-4 + walkSwing, 0); ctx.lineTo(-2, -62); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(2, -62); ctx.lineTo(6 - walkSwing, 0); ctx.lineTo(20 - walkSwing, 0); ctx.lineTo(14, -62); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-14 * st, -62); ctx.lineTo(-19 * st, -32); ctx.lineTo(-22 * st + walkSwing, 0);
+      ctx.lineTo(-6 * st + walkSwing, 0); ctx.lineTo(-5 * st, -32); ctx.lineTo(-2 * st, -62);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(2 * st, -62); ctx.lineTo(5 * st, -32); ctx.lineTo(8 * st - walkSwing, 0);
+      ctx.lineTo(22 * st - walkSwing, 0); ctx.lineTo(19 * st, -32); ctx.lineTo(14 * st, -62);
+      ctx.closePath(); ctx.fill();
+      // Feet: dark tabs pointing forward at the bottom of each leg.
+      ctx.fillStyle = d.hair;
+      ctx.beginPath(); ctx.ellipse(-14 * st + walkSwing, -2, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(15 * st - walkSwing, -2, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
     }
     // Torso (gi) with belt and accent sash, folds and a collar — cloth,
     // not a slab.
@@ -237,8 +250,10 @@
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle = d.giDark; ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-8, -112); ctx.lineTo(-10, -78); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(8, -112); ctx.lineTo(10, -78); ctx.stroke();
+    // Folds are translucent black so they read on either gi.
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-8, -114); ctx.lineTo(-10, -74); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(8, -114); ctx.lineTo(10, -74); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, -118); ctx.lineTo(-12, -100); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, -118); ctx.lineTo(12, -100); ctx.stroke();
     ctx.fillStyle = d.accent;
@@ -260,6 +275,7 @@
     ctx.fillRect(11, -135, 3, 5);
     ctx.strokeStyle = '#1c1a18'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(4, -140); ctx.lineTo(14, -139); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(7, -127); ctx.lineTo(12, -127); ctx.stroke();   // mouth
     // Arms: front arm reaches with the blade; back arm rests. The thick
     // gi line is the sleeve; a skin dot at each end is the hand.
     ctx.strokeStyle = d.gi; ctx.lineWidth = 9; ctx.lineCap = 'round';
@@ -293,6 +309,7 @@
     }
     if (f.state === 'block') angle = 1.35;
     if (f.state === 'hitstun') angle = -1.1;
+    if (f.state === 'win') angle = -1.3;   // victory salute: blade raised high
 
     ctx.save();
     ctx.translate(hx, hy);
@@ -407,12 +424,14 @@
     ctx.font = '16px monospace';
     ctx.fillStyle = '#c9c2b2';
     ctx.fillText('ROUND ' + game.round, 640, 96);
-    // Controls hint, dim, on the title screen only.
+    // Controls hint, dim, on the title screen only — one line per player.
     if (game.phase === 'title' || game.phase === 'select') {
       ctx.textAlign = 'center';
       ctx.font = '15px monospace';
       ctx.fillStyle = 'rgba(242, 237, 226, 0.75)';
       ctx.fillText('P1: A D move · W jump · F quick · G step · H heavy · V sweep · B hold = draw',
+        640, 744);
+      ctx.fillText('P2: ← → move · ↑ jump · K quick · L step · ; heavy · . sweep · / hold = draw',
         640, 768);
     }
   }
@@ -477,16 +496,16 @@
 
     const modes = ['2P VERSUS', 'VS AI — EASY', 'VS AI — MEDIUM', 'VS AI — HARD', 'DEMO — AI vs AI'];
     // Dark panel behind the menu so the fighters and lanterns never fight
-    // the text. Narrow and near-opaque: the blades stay clear of it and
-    // petals behind it stop showing through.
-    ctx.fillStyle = 'rgba(10, 12, 24, 0.8)';
-    ctx.fillRect(435, 392, 410, 292);
+    // the text. Cut to the menu's width at lower opacity so the lanterns
+    // either side and the torii above it stay visible.
+    ctx.fillStyle = 'rgba(10, 12, 24, 0.65)';
+    ctx.fillRect(490, 392, 300, 292);
     modes.forEach((m, i) => {
       const y = 420 + i * 52;
       const sel = i === game.selectIndex;
       if (sel) {
         ctx.fillStyle = 'rgba(200, 50, 46, 0.9)';
-        ctx.fillRect(470, y - 30, 340, 40);
+        ctx.fillRect(510, y - 30, 260, 40);
       }
       ctx.fillStyle = sel ? '#ffffff' : '#d8d2c2';
       ctx.font = (sel ? 'bold ' : '') + '24px monospace';

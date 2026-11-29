@@ -8,8 +8,8 @@
     "query": "?shot=title&seed=1"
   },
   {
-    "name": "3-clash.png",
-    "query": "?shot=clash&seed=1"
+    "name": "3-draw.png",
+    "query": "?shot=draw&seed=1"
   },
   {
     "name": "4-results.png",
