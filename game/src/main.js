@@ -105,7 +105,7 @@
 
     // 0. Focus builds on a landed hit (the draw's fuel).
     let g = fresh();
-    g.fighters[1].x = 520;   // step into quick range
+    g.fighters[1].x = 580;   // step into quick range (spawn is 520 now)
     frames(g, 1, () => {
       const ins = blank(); ins[0].quickPressed = true; return ins;
     });

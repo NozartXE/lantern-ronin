@@ -28,14 +28,14 @@
       id: 0, name: 'REN', title: 'the White Blade',
       gi: '#f2ede2', giDark: '#cfc7b4', accent: '#c8322e', accentSoft: '#e8604f',
       skin: '#e8b98a', hair: '#1c1a18', blade: '#e8ecf2',
-      walkSpeed: 3.4, jumpVel: -14.2, weight: 1.0,
+      walkSpeed: 3.4, jumpVel: -17.8, weight: 1.0,
       moveScale: { quick: 1.0, step: 1.0, heavy: 0.92, sweep: 1.0, jump: 1.0, draw: 1.0 },
     },
     {
       id: 1, name: 'KURO', title: 'the Black Blade',
       gi: '#23232b', giDark: '#141419', accent: '#d9a441', accentSoft: '#f0c268',
       skin: '#d9a06f', hair: '#0e0d10', blade: '#dfe6ee',
-      walkSpeed: 3.0, jumpVel: -13.6, weight: 1.08,
+      walkSpeed: 3.0, jumpVel: -17.2, weight: 1.08,
       moveScale: { quick: 1.0, step: 1.0, heavy: 1.08, sweep: 1.0, jump: 1.0, draw: 1.0 },
     },
   ];

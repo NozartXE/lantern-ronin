@@ -70,7 +70,7 @@
 
   function startRound(game) {
     const [a, b] = game.fighters;
-    a.x = 460; b.x = 820;
+    a.x = 520; b.x = 760;   // P0 fix: closer spawns — the fight starts in range
     for (const f of game.fighters) {
       f.y = ARENA.floor; f.vx = 0; f.vy = 0;
       f.hp = 100; f.focus = 0;
@@ -168,7 +168,7 @@
     const isDraw = move.id === 'draw';
     const dmg = isDraw ? atk.drawDmg : moveDamage(atk.def, move);
     const hx = def.x - def.facing * 10;
-    const hy = def.y - 95;
+    const hy = def.y - 155;   // chest height of the 1.8x fighter
 
     // Blocking: hold away from the attacker (state 'block').
     if (def.state === 'block') {
@@ -180,7 +180,7 @@
         LR.focus.applyParryRefund(def);
         atk.moveT = Math.min(atk.moveT + 8, atk.move.startup + atk.move.active + atk.move.recovery);
         spark(game, hx, hy, 'parry', 16);
-        floatText(game, def.x, def.y - 150, 'PARRY', '#ffd76a');
+        floatText(game, def.x, def.y - 235, 'PARRY', '#ffd76a');
         game.events.push({ type: 'parry', by: def.id });
         game.hitstop = Math.max(game.hitstop, 6);
         return 'parry';
@@ -193,7 +193,7 @@
       // the parry refund (to the defender) is the only refund in the game.
       if (!isDraw) LR.focus.addFocus(atk, F.HIT_GAIN);
       spark(game, hx, hy, 'block', 8);
-      floatText(game, def.x, def.y - 150, '-' + chip, '#9fb4d8');
+      floatText(game, def.x, def.y - 235, '-' + chip, '#9fb4d8');
       game.events.push({ type: 'block', by: def.id, chip });
       return 'block';
     }
@@ -212,7 +212,7 @@
     def.vx = atk.facing * move.knockback;
     def.stunFrames = stun;
     spark(game, hx, hy, isDraw ? 'draw' : 'spark', isDraw ? 26 : 12);
-    floatText(game, def.x, def.y - 150, '-' + dmg, isDraw ? '#ff5a3c' : '#ffffff');
+    floatText(game, def.x, def.y - 235, '-' + dmg, isDraw ? '#ff5a3c' : '#ffffff');
     game.hitstop = Math.max(game.hitstop, move.hitstop);
     game.flash = isDraw ? 4 : 2;
     game.shake = isDraw ? 6 : 2;
@@ -229,7 +229,7 @@
     a.move = null; b.move = null;
     a.attackHasHit = true; b.attackHasHit = true;
     const mx = (a.x + b.x) / 2;
-    spark(game, mx, ARENA.floor - 100, 'clash', 22);
+    spark(game, mx, ARENA.floor - 160, 'clash', 22);
     game.events.push({ type: 'clash', winner });
     game.hitstop = Math.max(game.hitstop, 8);
     game.clashPending = { winner, frames: F.CLASH_LOCK_FRAMES };
@@ -246,8 +246,8 @@
     lose.vx = win.facing * 6;
     win.state = 'idle'; win.stateT = 0;
     LR.focus.addFocus(win, F.HIT_GAIN);
-    spark(game, lose.x, lose.y - 95, 'spark', 14);
-    floatText(game, lose.x, lose.y - 150, '-' + F.CLASH_WIN_DMG, '#ffd76a');
+    spark(game, lose.x, lose.y - 155, 'spark', 14);
+    floatText(game, lose.x, lose.y - 235, '-' + F.CLASH_WIN_DMG, '#ffd76a');
     game.events.push({ type: 'clashWin', winner: pending.winner, dmg: F.CLASH_WIN_DMG });
     game.hitstop = Math.max(game.hitstop, 5);
   }

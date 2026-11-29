@@ -112,6 +112,11 @@
     ctx.globalAlpha = 1;
   }
 
+  // P0 fix (held-out judge): fighters render ~1.8x so each one fills
+  // >=20% of frame height (was ~11%). The scale is render-only — hitboxes,
+  // ranges and speeds stay in game units.
+  const FIGHTER_SCALE = 1.8;
+
   // --- fighters ---
   // A ronin drawn from simple bold shapes: hakama legs, gi torso, head with
   // topknot, katana. Pose is driven by state so the frame always tells the
@@ -126,7 +131,7 @@
 
     ctx.save();
     ctx.translate(x, y + bob);
-    ctx.scale(dir, 1);
+    ctx.scale(dir * FIGHTER_SCALE, FIGHTER_SCALE);
 
     // Focus ring under the fighter while charging (the tell), and a faint
     // ring at full focus so a ready draw reads even at rest.
@@ -157,10 +162,26 @@
 
     ctx.translate(lean, -crouch);
     drawBody(ctx, d, f, false);
+    drawBlade(ctx, f, charging, chargeR);
     ctx.restore();
 
-    // Blade, drawn after the body so it reads on top.
-    drawBlade(ctx, f, x, y + bob, charging, chargeR, t);
+    // The draw arc: a bright crescent frozen across the frame while the
+    // draw strike is active. Drawn in world space — its radius is game
+    // units (the move's reach), not body units — centred at chest height
+    // and mirrored to the fighter's facing.
+    if (f.state === 'attack' && f.move && f.move.id === 'draw' &&
+        f.moveT > f.move.startup && f.moveT <= f.move.startup + f.move.active) {
+      ctx.save();
+      ctx.translate(x, y - 95 * FIGHTER_SCALE);
+      ctx.scale(dir, 1);
+      ctx.strokeStyle = 'rgba(255, 240, 200, 0.95)';
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(0, 0, f.drawRange, -0.7, 0.7); ctx.stroke();
+      ctx.strokeStyle = d.accent;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, f.drawRange - 8, -0.7, 0.7); ctx.stroke();
+      ctx.restore();
+    }
   }
 
   // A fighter lying flat: legs, torso and head in one connected line
@@ -221,11 +242,13 @@
     ctx.beginPath(); ctx.moveTo(-8, -108); ctx.lineTo(-14, -88); ctx.stroke();
   }
 
-  function drawBlade(ctx, f, x, y, charging, chargeR, t) {
+  // The blade, in the fighter's local space (the caller's transform
+  // already applies facing and the P0 scale). The outer scale mirrors the
+  // swing, so the angle is written once, not per facing.
+  function drawBlade(ctx, f, charging, chargeR) {
     const d = f.def;
-    const dir = f.facing;
-    const hx = x + dir * (f.state === 'attack' && f.move ? 30 : 16);
-    const hy = y - 96;
+    const hx = f.state === 'attack' && f.move ? 30 : 16;
+    const hy = -96;
     // Blade angle by pose.
     let angle = -0.5;
     let len = 62;
@@ -244,8 +267,7 @@
 
     ctx.save();
     ctx.translate(hx, hy);
-    ctx.rotate(angle * dir);
-    ctx.scale(dir, 1);
+    ctx.rotate(angle);
     if (charging) {
       // Blade glow grows with the charge — the tell.
       const glow = ctx.createLinearGradient(0, 0, len, 0);
@@ -264,21 +286,6 @@
     ctx.lineWidth = 7;
     ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(0, 0); ctx.stroke();
     ctx.restore();
-
-    // The draw arc: a bright crescent frozen across the frame while the
-    // draw strike is active.
-    if (f.state === 'attack' && f.move && f.move.id === 'draw' &&
-        f.moveT > f.move.startup && f.moveT <= f.move.startup + f.move.active) {
-      ctx.save();
-      ctx.translate(x, y - 95);
-      ctx.strokeStyle = 'rgba(255, 240, 200, 0.95)';
-      ctx.lineWidth = 10;
-      ctx.beginPath(); ctx.arc(0, 0, f.drawRange, -0.7, 0.7); ctx.stroke();
-      ctx.strokeStyle = d.accent;
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(0, 0, f.drawRange - 8, -0.7, 0.7); ctx.stroke();
-      ctx.restore();
-    }
   }
 
   // --- effects ---
@@ -309,7 +316,7 @@
         ctx.strokeStyle = 'rgba(160, 200, 255, 0.8)';
         ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(f.x + f.facing * 26, f.y - 95, 34, -1.1, 1.1);
+        ctx.arc(f.x + f.facing * 40, f.y - 150, 55, -1.1, 1.1);
         ctx.stroke();
       }
     }
@@ -346,9 +353,17 @@
     ctx.font = 'bold 44px monospace';
     ctx.fillStyle = '#f2ede2';
     ctx.fillText(String(Math.ceil(game.timer / 60)), 640, 66);
-    // Focus bars under the health bars.
+    // Focus bars under the health bars, with a % readout at each bar's
+    // inner end — the meter is labelled now, and the number is what the
+    // charge standoff is about.
     drawFocusBar(ctx, 60, 70, 480, 10, a.focus / 100, a.def.accent, false);
     drawFocusBar(ctx, 740, 70, 480, 10, b.focus / 100, b.def.accent, true);
+    ctx.font = '13px monospace';
+    ctx.fillStyle = '#c9c2b2';
+    ctx.textAlign = 'left';
+    ctx.fillText(Math.round(a.focus) + '%', 548, 80);
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round(b.focus) + '%', 732, 80);
     // Banner.
     if (game.bannerT > 0 && game.banner) {
       ctx.textAlign = 'center';

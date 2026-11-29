@@ -25,7 +25,7 @@
       game.timer = 34 * 60;
       const [ren, kuro] = game.fighters;
       ren.roundsWon = 1; kuro.roundsWon = 1;
-      ren.x = 480; kuro.x = 700;
+      ren.x = 500; kuro.x = 740;   // P0 fix: close together, pair fills the middle third
       ren.hp = 42; kuro.hp = 35;
       ren.focus = 0;                 // the draw just spent it all
       kuro.focus = 25;               // the parry refunded a quarter bar
@@ -58,7 +58,7 @@
       game.round = 1;
       game.timer = 47 * 60;
       const [ren, kuro] = game.fighters;
-      ren.x = 430; kuro.x = 850;
+      ren.x = 480; kuro.x = 800;   // P0 fix: close-range standoff, rings + focus % do the talking
       ren.hp = 78; kuro.hp = 81;
       ren.focus = 65; kuro.focus = 70;
       ren.state = 'charge'; ren.stateT = 0; ren.chargeHeld = 84;
@@ -73,7 +73,7 @@
       game.timer = 12 * 60;
       const [ren, kuro] = game.fighters;
       ren.roundsWon = 2; kuro.roundsWon = 1;
-      ren.x = 560; kuro.x = 780;
+      ren.x = 420; kuro.x = 880;   // winner left, loser right — banner centre stays clear of the 1.8x figures
       ren.hp = 31; kuro.hp = 0;
       ren.focus = 12; kuro.focus = 0;
       ren.state = 'win'; ren.stateT = 0;
@@ -83,7 +83,6 @@
       game.banner = 'REN WINS';
       game.bannerT = 0;
       LR.combat.faceEachOther(game);
-      LR.combat.spark(game, 780, 560, 'spark', 10);
     },
   };
 
