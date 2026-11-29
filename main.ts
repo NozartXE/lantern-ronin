@@ -13,6 +13,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here);
 const outDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 
+// Caps are the competition's own gate numbers (competition.yaml): the
+// dossier text cap, 4 screenshots at 256 KiB each, 993 game entries at
+// 48 MiB. The scorer rebuilds the dossier with the same library and
+// requires byte equality.
 const dossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
