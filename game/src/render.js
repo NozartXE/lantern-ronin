@@ -150,7 +150,7 @@
     }
 
     const crouch = f.crouching || f.state === 'charge' ? 12 : 0;
-    const lean = f.state === 'hitstun' ? -14 : f.state === 'attack' && f.move ? 8 : 0;
+    const lean = f.state === 'hitstun' ? -14 : f.state === 'attack' && f.move ? 12 : 0;
 
     if (f.state === 'down' || f.state === 'ko') {
       // Lying flat on the deck: one connected horizontal figure, head
@@ -187,24 +187,36 @@
   // A fighter lying flat: legs, torso and head in one connected line
   // along the deck, drawn in local space (facing applied by the caller).
   function drawLyingBody(ctx, d) {
-    // Legs (hakama).
+    // Fallen ronin: bent legs (a knee, not a plank), gi torso with folds,
+    // head attached at the shoulder line, blade dropped with its hilt at
+    // the hand.
     ctx.fillStyle = d.giDark;
-    ctx.fillRect(-72, -13, 56, 13);
-    // Torso (gi) with the accent sash.
+    ctx.save(); ctx.translate(-72, -6); ctx.rotate(-0.28);
+    ctx.fillRect(0, -7, 36, 13); ctx.restore();
+    ctx.save(); ctx.translate(-40, -15); ctx.rotate(0.4);
+    ctx.fillRect(0, -6, 32, 11); ctx.restore();
+    // Torso (gi) with the accent sash + folds.
     ctx.fillStyle = d.gi;
     ctx.fillRect(-18, -26, 62, 24);
     ctx.fillStyle = d.accent;
     ctx.fillRect(6, -26, 8, 24);
-    // Head + topknot, toward the facing side.
+    ctx.strokeStyle = d.giDark; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-6, -24); ctx.lineTo(-6, -4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(20, -24); ctx.lineTo(20, -4); ctx.stroke();
+    // Neck + head, attached to the torso's facing end.
     ctx.fillStyle = d.skin;
-    ctx.beginPath(); ctx.arc(56, -14, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(38, -22, 12, 10);
+    ctx.beginPath(); ctx.arc(52, -14, 14, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = d.hair;
-    ctx.beginPath(); ctx.arc(52, -20, 14, Math.PI, 0); ctx.fill();
-    ctx.beginPath(); ctx.arc(52, -32, 4, 0, Math.PI * 2); ctx.fill();
-    // Dropped blade beside the body.
+    ctx.beginPath(); ctx.arc(48, -20, 14, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.arc(48, -32, 4, 0, Math.PI * 2); ctx.fill();
+    // Dropped blade: hilt at the hand, tip away on the ground.
     ctx.strokeStyle = d.blade;
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-40, 8); ctx.lineTo(30, 14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(46, 2); ctx.lineTo(116, 10); ctx.stroke();
+    ctx.strokeStyle = '#2a2118';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(40, 1); ctx.lineTo(48, 2); ctx.stroke();
   }
 
   function drawBody(ctx, d, f, lying) {
@@ -217,29 +229,46 @@
       ctx.beginPath(); ctx.moveTo(-14, -62); ctx.lineTo(-20 + walkSwing, 0); ctx.lineTo(-4 + walkSwing, 0); ctx.lineTo(-2, -62); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(2, -62); ctx.lineTo(6 - walkSwing, 0); ctx.lineTo(20 - walkSwing, 0); ctx.lineTo(14, -62); ctx.closePath(); ctx.fill();
     }
-    // Torso (gi) with belt and accent sash.
+    // Torso (gi) with belt and accent sash, folds and a collar — cloth,
+    // not a slab.
     ctx.fillStyle = d.gi;
     ctx.beginPath();
     ctx.moveTo(-20, -118); ctx.lineTo(20, -118); ctx.lineTo(16, -58); ctx.lineTo(-16, -58);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle = d.giDark; ctx.lineWidth = 2;
     ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8, -112); ctx.lineTo(-10, -78); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(8, -112); ctx.lineTo(10, -78); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -118); ctx.lineTo(-12, -100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -118); ctx.lineTo(12, -100); ctx.stroke();
     ctx.fillStyle = d.accent;
     ctx.fillRect(-20, -72, 40, 9);
-    // Head + topknot.
+    // Head + topknot, with a hachimaki headband, eyes and a brow — a face,
+    // not a blank circle.
     ctx.fillStyle = d.skin;
     ctx.beginPath(); ctx.arc(2, -134, 15, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = d.hair;
     ctx.beginPath(); ctx.arc(0, -140, 15, Math.PI, 0); ctx.fill();
     ctx.beginPath(); ctx.arc(0, -156, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = d.accent;
+    ctx.fillRect(-12, -144, 29, 5);
     // Headband tails.
     ctx.strokeStyle = d.accent; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(-12, -142); ctx.lineTo(-26, -128); ctx.stroke();
-    // Arms: front arm reaches with the blade; back arm rests.
+    ctx.fillStyle = '#1c1a18';
+    ctx.fillRect(5, -136, 3, 5);
+    ctx.fillRect(11, -135, 3, 5);
+    ctx.strokeStyle = '#1c1a18'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(4, -140); ctx.lineTo(14, -139); ctx.stroke();
+    // Arms: front arm reaches with the blade; back arm rests. The thick
+    // gi line is the sleeve; a skin dot at each end is the hand.
     ctx.strokeStyle = d.gi; ctx.lineWidth = 9; ctx.lineCap = 'round';
     const armReach = f.state === 'attack' && f.move ? 26 : 12;
     ctx.beginPath(); ctx.moveTo(8, -108); ctx.lineTo(8 + armReach, -96); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-8, -108); ctx.lineTo(-14, -88); ctx.stroke();
+    ctx.fillStyle = d.skin;
+    ctx.beginPath(); ctx.arc(8 + armReach, -96, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-14, -88, 4, 0, Math.PI * 2); ctx.fill();
   }
 
   // The blade, in the fighter's local space (the caller's transform
@@ -355,7 +384,7 @@
     ctx.fillText(String(Math.ceil(game.timer / 60)), 640, 66);
     // Focus bars under the health bars, with a % readout at each bar's
     // inner end — the meter is labelled now, and the number is what the
-    // charge standoff is about.
+    // focus duel is about.
     drawFocusBar(ctx, 60, 70, 480, 10, a.focus / 100, a.def.accent, false);
     drawFocusBar(ctx, 740, 70, 480, 10, b.focus / 100, b.def.accent, true);
     ctx.font = '13px monospace';
@@ -448,15 +477,16 @@
 
     const modes = ['2P VERSUS', 'VS AI — EASY', 'VS AI — MEDIUM', 'VS AI — HARD', 'DEMO — AI vs AI'];
     // Dark panel behind the menu so the fighters and lanterns never fight
-    // the text.
-    ctx.fillStyle = 'rgba(10, 12, 24, 0.55)';
-    ctx.fillRect(400, 392, 480, 292);
+    // the text. Narrow and near-opaque: the blades stay clear of it and
+    // petals behind it stop showing through.
+    ctx.fillStyle = 'rgba(10, 12, 24, 0.8)';
+    ctx.fillRect(435, 392, 410, 292);
     modes.forEach((m, i) => {
       const y = 420 + i * 52;
       const sel = i === game.selectIndex;
       if (sel) {
         ctx.fillStyle = 'rgba(200, 50, 46, 0.9)';
-        ctx.fillRect(440, y - 30, 400, 40);
+        ctx.fillRect(470, y - 30, 340, 40);
       }
       ctx.fillStyle = sel ? '#ffffff' : '#d8d2c2';
       ctx.font = (sel ? 'bold ' : '') + '24px monospace';
@@ -473,14 +503,14 @@
     ctx.fillStyle = '#f2ede2';
     ctx.font = 'bold 84px monospace';
     ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 24;
-    ctx.fillText(win.def.name + ' WINS', 640, 300);
+    ctx.fillText(win.def.name + ' WINS', 640, 270);
     ctx.shadowBlur = 0;
     ctx.font = '24px monospace';
     ctx.fillStyle = '#e8b45a';
-    ctx.fillText('Rounds ' + game.fighters[0].roundsWon + ' — ' + game.fighters[1].roundsWon, 640, 350);
+    ctx.fillText('Rounds ' + game.fighters[0].roundsWon + ' — ' + game.fighters[1].roundsWon, 640, 320);
     ctx.font = '18px monospace';
     ctx.fillStyle = '#c9c2b2';
-    ctx.fillText('Enter — rematch', 640, 400);
+    ctx.fillText('Enter — rematch', 640, 370);
   }
 
   function draw(ctx, game, stage, t) {

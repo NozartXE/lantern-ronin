@@ -2,7 +2,7 @@
 // Each shot builds one frozen, deterministic game state from the game's own
 // code (seed 1) and stops the clock, so the PNG is the same on every run.
 // The four shots are the judge's whole view: cover (draw arc + parry),
-// title, the charge standoff, and the round-end winner.
+// title, the clash lock, and the round-end winner.
 (function (global) {
   'use strict';
   const LR = global.LR = global.LR || {};
@@ -35,9 +35,9 @@
       kuro.state = 'block'; kuro.stateT = 2;   // inside the parry window
       kuro.crouching = false;
       LR.combat.faceEachOther(game);
-      LR.combat.spark(game, 690, 545, 'parry', 16);
-      LR.combat.spark(game, 610, 545, 'draw', 12);
-      LR.combat.floatText(game, 700, 470, 'PARRY', '#ffd76a');
+      LR.combat.spark(game, 690, 545, 'parry', 22);
+      LR.combat.spark(game, 610, 545, 'draw', 16);
+      LR.combat.floatText(game, 640, 385, 'PARRY', '#ffd76a');   // between the fighters, above the heads
     },
 
     // 2 — title: the title screen over the bridge, mode select on 2P.
@@ -51,19 +51,25 @@
       game.frozen = true;
     },
 
-    // 3 — the charge standoff: both rings filling, blades glowing, nobody
-    // has committed yet. The read, before the cut.
-    charge(game, stage) {
+    // 3 — the clash lock: both blades crossed at centre, starburst, both
+    // leaning in. The signature system, in-frame at last. (The charge
+    // standoff it replaces lives on in the HUD: Ren's meter is full, so
+    // the faint ready-draw ring still shows.)
+    clash(game, stage) {
       baseFight(game);
       game.round = 1;
       game.timer = 47 * 60;
       const [ren, kuro] = game.fighters;
-      ren.x = 480; kuro.x = 800;   // P0 fix: close-range standoff, rings + focus % do the talking
+      ren.x = 530; kuro.x = 750;   // 220 apart — blades cross at centre, neither stabs through
       ren.hp = 78; kuro.hp = 81;
-      ren.focus = 65; kuro.focus = 70;
-      ren.state = 'charge'; ren.stateT = 0; ren.chargeHeld = 84;
-      kuro.state = 'charge'; kuro.stateT = 0; kuro.chargeHeld = 78;
+      ren.focus = 100; kuro.focus = 70;
+      ren.state = 'attack'; ren.stateT = 0;
+      ren.move = MOVES.quick; ren.moveT = MOVES.quick.startup + 2;
+      kuro.state = 'attack'; kuro.stateT = 0;
+      kuro.move = MOVES.heavy; kuro.moveT = MOVES.heavy.startup + 2;
       LR.combat.faceEachOther(game);
+      LR.combat.spark(game, 640, 485, 'clash', 22);   // starburst at the crossed blades
+      LR.combat.floatText(game, 640, 400, 'CLASH', '#ffd76a');
     },
 
     // 4 — results: the round ended, the winner stands in draw stance.

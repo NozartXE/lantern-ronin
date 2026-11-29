@@ -180,7 +180,7 @@
         LR.focus.applyParryRefund(def);
         atk.moveT = Math.min(atk.moveT + 8, atk.move.startup + atk.move.active + atk.move.recovery);
         spark(game, hx, hy, 'parry', 16);
-        floatText(game, def.x, def.y - 235, 'PARRY', '#ffd76a');
+        floatText(game, def.x, def.y - 300, 'PARRY', '#ffd76a');   // above the head, never across a torso
         game.events.push({ type: 'parry', by: def.id });
         game.hitstop = Math.max(game.hitstop, 6);
         return 'parry';
